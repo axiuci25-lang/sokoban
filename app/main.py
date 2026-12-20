@@ -95,7 +95,6 @@ class SokobanApp:
         menubar.add_cascade(label='帮助(H)', menu=self.menu_help)
         for m in (self.menu_game, self.menu_help):
             m.configure(postcommand=self._on_menu_post)
-            m.bind('<Unmap>', self._on_menu_unmap)
         root.config(menu=menubar)
 
         # 工具栏
@@ -140,6 +139,7 @@ class SokobanApp:
     def _bind_events(self):
         root = self.root
         root.bind('<KeyPress>', self.on_key)
+        root.bind('<Button-1>', lambda e: self._clear_menu_pause())
         root.bind('<FocusOut>', self.on_focus_out)
         root.bind('<FocusIn>', self.on_focus_in)
         self.canvas.bind('<Configure>', lambda e: self.board.redraw())
@@ -161,11 +161,13 @@ class SokobanApp:
             self.t_start = None
 
     # ================= 菜单暂停 =================
+    # 注意：Tk 在 Windows 上弹出的菜单关闭时不会给 <Unmap>/<Map> 事件（实测），
+    # 所以「菜单暂停」只能在 postcommand 里挂上，然后在用户的下一次交互（按键/点按钮/菜单命令/窗口回焦）时清掉。
     def _on_menu_post(self):
         self.paused.add('menu')
         self._sync_timer()
 
-    def _on_menu_unmap(self, event=None):
+    def _clear_menu_pause(self):
         if 'menu' in self.paused:
             self.paused.discard('menu')
             self._sync_timer()
@@ -179,6 +181,7 @@ class SokobanApp:
     def on_focus_in(self, event=None):
         if event is not None and event.widget is not self.root:
             return
+        self.paused.discard('menu')
         if 'focus' in self.paused:
             self.paused.discard('focus')
             self._sync_timer()
@@ -251,6 +254,7 @@ class SokobanApp:
 
     # ================= 走子 =================
     def on_key(self, event):
+        self._clear_menu_pause()
         ks = event.keysym
         if self.demo is not None:
             # 演示中任意方向键 / WASD / Esc 打断（并回滚）
@@ -287,6 +291,7 @@ class SokobanApp:
         self.save_now()
 
     def do_undo(self):
+        self._clear_menu_pause()
         if self.demo is not None or self.state is None:
             return
         st = self.core.undo()
@@ -297,6 +302,7 @@ class SokobanApp:
             self.save_now()
 
     def do_redo(self):
+        self._clear_menu_pause()
         if self.demo is not None or self.state is None:
             return
         st = self.core.redo()
@@ -307,6 +313,7 @@ class SokobanApp:
             self.save_now()
 
     def on_restart_click(self):
+        self._clear_menu_pause()
         if self.demo is not None:
             return
         if not messagebox.askyesno('重开本关', '确定要重新开始本关吗？', parent=self.root):
@@ -391,6 +398,7 @@ class SokobanApp:
 
     def do_hint(self):
         """工具栏/菜单的「提示」：求解中再按 = 取消；有解 → 高亮主角 + 箭头"""
+        self._clear_menu_pause()
         if self.demo is not None:
             return
         if self.solving is not None:
@@ -410,6 +418,7 @@ class SokobanApp:
         self.board.set_state(self.state['grid'], tuple(self.state['hero']), self.hint_dir)
 
     def start_demo(self):
+        self._clear_menu_pause()
         if self.demo is not None:
             return
         if self.solving is not None:
@@ -502,6 +511,7 @@ class SokobanApp:
 
     # ================= 选关 / 帮助 =================
     def open_level_select(self):
+        self._clear_menu_pause()
         self.cancel_solve()
         LevelSelectDialog(self.root, self.store, self.completed, self.cur_id, on_pick=self._on_level_picked)
 
@@ -509,9 +519,11 @@ class SokobanApp:
         self.load_level(lid)
 
     def show_help(self):
+        self._clear_menu_pause()
         messagebox.showinfo('操作说明', HELP_TEXT, parent=self.root)
 
     def show_about(self):
+        self._clear_menu_pause()
         messagebox.showinfo('关于', ABOUT_TEXT, parent=self.root)
 
     # ================= 存档 =================

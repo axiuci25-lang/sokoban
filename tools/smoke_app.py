@@ -60,6 +60,23 @@ def main():
     pump(root, 0.05)
     assert app.state['moves'] == 1
 
+    # 菜单暂停：打开菜单（postcommand）→ 计时暂停；下一次按键（哪怕不是方向键）→ 恢复
+    app._on_menu_post()
+    assert 'menu' in app.paused
+    pump(root, 0.1)
+    t1 = app.elapsed()
+    pump(root, 0.25)
+    t2 = app.elapsed()
+    assert abs(t2 - t1) < 0.02, (t1, t2)       # 暂停期间计时不走
+    ev2 = type('E', (), {})()
+    ev2.keysym = 'Escape'
+    app.on_key(ev2)
+    assert 'menu' not in app.paused
+    pump(root, 0.2)
+    t3 = app.elapsed()
+    assert t3 - t2 > 0.1, (t2, t3)             # 按键后计时恢复
+    print('菜单暂停/恢复 OK: 暂停时 %.2f->%.2f, 恢复后 %.2f' % (t1, t2, t3))
+
     # 单步提示（异步求解）：等到 solution 出来
     app.do_hint()
     t0 = time.time()

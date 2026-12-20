@@ -77,14 +77,18 @@ def pick(levels):
     for lv in levels:
         strata.setdefault(lv['box'], []).append(lv)
     total = len(levels)
-    quota = {}
-    for b, arr in strata.items():
-        quota[b] = len(arr) * WANT / total
-    alloc = {b: int(q) for b, q in quota.items()}
-    rem = WANT - sum(alloc.values())
-    order = sorted(strata, key=lambda b: (-(quota[b] - alloc[b]), b))
+    bs = sorted(strata)
+    # 每个箱数层先保底 1 关（保证 10 箱、16 箱这种大关也进来），剩下的名额按各层关数比例分配
+    alloc = {b: 1 for b in bs}
+    remain = WANT - len(bs)
+    quota = {b: remain * len(strata[b]) / total for b in bs}
+    add = {b: int(q) for b, q in quota.items()}
+    rem = remain - sum(add.values())
+    order = sorted(bs, key=lambda b: (-(quota[b] - add[b]), b))
     for b in order[:rem]:
-        alloc[b] += 1
+        add[b] += 1
+    for b in bs:
+        alloc[b] += add[b]
     chosen = []
     for b in sorted(strata):
         arr = sorted(strata[b], key=lambda lv: (lv['cols'] * lv['rows'], lv['no']))

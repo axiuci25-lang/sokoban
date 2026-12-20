@@ -448,6 +448,46 @@ fn reconstruct(lv: &Level, nodes: &[Node], goal_idx: usize, init_boxes: &[u16], 
     out
 }
 
+/// 冻结死锁（frozen deadlock）：在「墙 + 已冻结箱子」当障碍的前提下，反复找那些
+/// 在某个轴的两个方向都推不动的箱子（前方是墙/冻结箱，或身后站人位是墙/冻结箱），
+/// 迭代到不动点。冻结且不在目标点上的箱子 = 死局。
+fn frozen_deadlock(lv: &Level, boxes: &[u16]) -> bool {
+    let n = lv.w * lv.h;
+    let mut frozen = vec![false; n];
+    let mut changed = true;
+    while changed {
+        changed = false;
+        for &b in boxes {
+            let bi = b as usize;
+            if frozen[bi] {
+                continue;
+            }
+            let mut blocked = [false; 4];
+            for d in 0..4 {
+                let front = match lv.nb(bi, d) {
+                    Some(x) => lv.wall[x] || frozen[x],
+                    None => true,
+                };
+                let back = match lv.nb(bi, d ^ 1) {
+                    Some(x) => lv.wall[x] || frozen[x],
+                    None => true,
+                };
+                blocked[d] = front || back;
+            }
+            if blocked[0] && blocked[1] && blocked[2] && blocked[3] {
+                frozen[bi] = true;
+                changed = true;
+            }
+        }
+    }
+    for &b in boxes {
+        if frozen[b as usize] && !lv.goal[b as usize] {
+            return true;
+        }
+    }
+    false
+}
+
 pub fn solve(lv: &Level) -> SolveResult {
     solve_w(lv, 1)
 }
@@ -463,6 +503,9 @@ pub fn solve_w(lv: &Level, w: u32) -> SolveResult {
         return SolveResult { solvable: true, moves: String::new(), pushes: 0, states: 1 };
     }
     if boxes.iter().any(|&b| dead[b as usize]) {
+        return SolveResult { solvable: false, moves: String::new(), pushes: 0, states: 1 };
+    }
+    if frozen_deadlock(lv, &boxes) {
         return SolveResult { solvable: false, moves: String::new(), pushes: 0, states: 1 };
     }
     let mut ctx = Ctx { lv, dead: dead.clone(), seen: vec![0u32; n], stamp: 0 };
@@ -512,6 +555,9 @@ pub fn solve_w(lv: &Level, w: u32) -> SolveResult {
                 nb[pos] = dst as u16;
                 nb.sort_unstable();
                 if block_dead(lv, &nb, dst) {
+                    continue;
+                }
+                if frozen_deadlock(lv, &nb) {
                     continue;
                 }
                 let canon = ctx.flood(b, &nb, &mut reach);
