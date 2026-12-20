@@ -1,0 +1,15 @@
+[package]
+name = "sokoban_core"
+version = "0.1.0"
+edition = "2021"
+description = "推箱子核心：棋盘状态机 + 推箱子求解器（JSON 协议，供 Python tkinter 壳调用）"
+
+[dependencies]
+serde_json = "1"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

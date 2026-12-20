@@ -1,0 +1,11 @@
+# 构建与运行产物（不提交）
+/dist/
+/build/
+/core/target/
+__pycache__/
+*.pyc
+sokoban_save.json
+sokoban_save.json.tmp
+# 求解缓存（tools 下临时结果）
+/tools/sol_*.json
+/tools/verify_report.json
