@@ -117,6 +117,7 @@ class BoardView:
         self.grid = []
         self.hero_xy = None      # (col, row)
         self.hint_dir = None     # 'U'/'D'/'L'/'R' 或 None：单步提示高亮+箭头
+        self.hero_dir = 'D'      # 主角朝向：D 正面 / U 背面 / L R 侧面
         self.cell = 0
         self.ox = 0
         self.oy = 0
@@ -128,8 +129,9 @@ class BoardView:
     # ---------- 资源 ----------
     def _load_raw(self):
         raw = {}
-        for k in ('wall', 'box', 'box_ok', 'hero', 'orb'):
+        for k in ('wall', 'box', 'box_ok', 'hero', 'hero_side', 'hero_back', 'orb', 'floor'):
             raw[k] = Image.open(io.BytesIO(base64.b64decode(ASSETS[k]))).convert('RGBA')
+        raw['hero_left'] = raw['hero_side'].transpose(Image.FLIP_LEFT_RIGHT)   # 朝左 = 朝右镜像
         raw['water'] = [Image.open(io.BytesIO(base64.b64decode(ASSETS['water%d' % i]))).convert('RGBA')
                         for i in range(WATER_N)]
         raw['hole_ovl'] = _build_hole_overlays()
@@ -147,17 +149,23 @@ class BoardView:
             'box': rs(raw['box']),
             'box_ok': rs(raw['box_ok']),
             'hero': rs(raw['hero']),
+            'hero_side': rs(raw['hero_side']),
+            'hero_left': rs(raw['hero_left']),
+            'hero_back': rs(raw['hero_back']),
             'orb': rs(raw['orb']),
+            'floor': rs(raw['floor']),
             'water': [rs(w) for w in raw['water']],
             'hole_ovl': [rs(f) for f in raw['hole_ovl']],
             'box_ovl': [rs(f) for f in raw['box_ovl']],
         }
 
     # ---------- 状态 ----------
-    def set_state(self, grid, hero_xy=None, hint_dir=None):
+    def set_state(self, grid, hero_xy=None, hint_dir=None, hero_dir=None):
         self.grid = list(grid)
         self.hero_xy = hero_xy
         self.hint_dir = hint_dir
+        if hero_dir is not None:
+            self.hero_dir = hero_dir
         self.redraw()
 
     def tick(self):
@@ -194,9 +202,21 @@ class BoardView:
         wk, hk, bk = self._frame_key()
         self._last_key = (wk, hk, bk)
 
-        # 界外底色
-        c.create_rectangle(0, 0, cw, ch, fill=TEAL, outline='')
+        # 墙外（界外）= XP 风海面：整张画布铺满水纹（按格子步长平铺）
         water = sc['water'][wk]
+        for ty in range(0, ch, cell):
+            for tx in range(0, cw, cell):
+                c.create_image(tx, ty, image=water, anchor='nw')
+        # 主角朝向 → 贴图
+        if self.hero_dir == 'U':
+            hero_img = sc['hero_back']
+        elif self.hero_dir == 'R':
+            hero_img = sc['hero_side']
+        elif self.hero_dir == 'L':
+            hero_img = sc['hero_left']
+        else:
+            hero_img = sc['hero']
+        floor_img = sc['floor']
         for r, row in enumerate(self.grid):
             for col in range(cols):
                 ch_ = row[col] if col < len(row) else ' '
@@ -207,8 +227,8 @@ class BoardView:
                 if ch_ == '#':
                     c.create_image(x, y, image=sc['wall'], anchor='nw')
                     continue
-                # 海面（XP 风 4 帧像素水纹）
-                c.create_image(x, y, image=water, anchor='nw')
+                # 地板（视频原版样式）
+                c.create_image(x, y, image=floor_img, anchor='nw')
                 is_hole = ch_ in '.*+'
                 if is_hole:
                     c.create_image(x, y, image=sc['orb'], anchor='nw')
@@ -218,7 +238,7 @@ class BoardView:
                     c.create_image(x, y, image=sc['box_ok'], anchor='nw')
                     c.create_image(x, y, image=sc['box_ovl'][bk], anchor='nw')
                 elif ch_ == '@' or ch_ == '+':
-                    c.create_image(x, y, image=sc['hero'], anchor='nw')
+                    c.create_image(x, y, image=hero_img, anchor='nw')
                 if is_hole:
                     c.create_image(x, y, image=sc['hole_ovl'][hk], anchor='nw')
 

@@ -50,6 +50,7 @@ class SokobanApp:
         self.cur_id = None
         self.state = None
         self.hint_dir = None            # 单步提示的方向
+        self.hero_dir = 'D'             # 主角朝向：D 正面 / U 背面 / L R 侧面
         self.solution = None            # 当前局面求出的走子串（U/D/L/R）
         self.solving = None             # SolverTask 或 None
         self.pending_action = None      # 'hint' / 'demo'
@@ -209,10 +210,11 @@ class SokobanApp:
         self.paused.discard('menu')
         self.paused.discard('demo')
         self.hint_dir = None
+        self.hero_dir = 'D'
         self.solution = None
         self._sync_timer()
         self._set_initial_geometry(st['grid'])
-        self.board.set_state(st['grid'], tuple(st['hero']), None)
+        self.board.set_state(st['grid'], tuple(st['hero']), None, 'D')
         self._refresh_all()
         self.save_now()
 
@@ -235,7 +237,7 @@ class SokobanApp:
     # ================= 状态刷新 =================
     def _apply_state(self, st):
         self.state = st
-        self.board.set_state(st['grid'], tuple(st['hero']), self.hint_dir)
+        self.board.set_state(st['grid'], tuple(st['hero']), self.hint_dir, self.hero_dir)
         self._refresh_all()
 
     def _refresh_all(self):
@@ -284,6 +286,7 @@ class SokobanApp:
             self.timer_started = True
             self._sync_timer()
         self.hint_dir = None
+        self.hero_dir = d
         self.solution = None
         self._apply_state(st)
         if st.get('won'):
@@ -330,6 +333,7 @@ class SokobanApp:
         self.timer_started = False
         self.paused.discard('demo')
         self.hint_dir = None
+        self.hero_dir = 'D'
         self.solution = None
         self._sync_timer()
         self._apply_state(st)
