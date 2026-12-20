@@ -286,7 +286,9 @@ class SokobanApp:
             self.timer_started = True
             self._sync_timer()
         self.hint_dir = None
-        self.hero_dir = d
+        # 侧视图（举手）只在推箱子时出现；平时走动/向下都是正面
+        pushed = st.get('pushes', 0) > self.state['pushes']
+        self.hero_dir = d if pushed else 'D'
         self.solution = None
         self._apply_state(st)
         if st.get('won'):
@@ -300,6 +302,7 @@ class SokobanApp:
         st = self.core.undo()
         if st.get('moved'):
             self.hint_dir = None
+            self.hero_dir = 'D'
             self.solution = None
             self._apply_state(st)
             self.save_now()
@@ -311,6 +314,7 @@ class SokobanApp:
         st = self.core.redo()
         if st.get('moved'):
             self.hint_dir = None
+            self.hero_dir = 'D'
             self.solution = None
             self._apply_state(st)
             self.save_now()
@@ -456,6 +460,7 @@ class SokobanApp:
             return
         m = d['moves'][d['idx']]
         d['idx'] += 1
+        prev_pushes = self.state['pushes']
         try:
             st = self.core.move(m)
         except CoreError:
@@ -464,7 +469,8 @@ class SokobanApp:
         if st.get('moved'):
             d['executed'] += 1
         self.state = st
-        self.board.set_state(st['grid'], tuple(st['hero']), None)
+        self.hero_dir = m if st.get('pushes', 0) > prev_pushes else 'D'
+        self.board.set_state(st['grid'], tuple(st['hero']), None, self.hero_dir)
         self._refresh_all()
         ival = max(30, int(1000 / SPEEDS[d['speed_idx']]))
         self._demo_after = self.root.after(ival, self._demo_tick)
@@ -507,7 +513,8 @@ class SokobanApp:
                 st = None
             if st is not None:
                 self.state = st
-        self.board.set_state(self.state['grid'], tuple(self.state['hero']), None)
+        self.hero_dir = 'D'
+        self.board.set_state(self.state['grid'], tuple(self.state['hero']), None, 'D')
         self.paused.discard('demo')
         self._sync_timer()
         self.var_msg.set('')

@@ -1,6 +1,6 @@
-# 棋盘绘制：原版像素贴图（墙 / 箱 / 主角 / 洞）+ RPG Maker XP 风格海面（4 帧像素水纹动画）+ 洞 / 红箱微光
+# 棋盘绘制：原版像素贴图（墙 / 箱 / 主角 / 洞）+ RPG Maker XP 风格海面（4 帧像素水纹动画）+ 洞微光
 # 贴图全部来自 assets_data.py（base64 PNG），用 PIL 缩放后交给 tk 的 PhotoImage；
-# 动画由主循环定时调用 tick() 驱动：水纹每 0.22s 换一帧，洞 / 红箱微光各 12 帧循环。
+# 动画由主循环定时调用 tick() 驱动：水纹每 0.22s 换一帧，洞微光 12 帧循环。
 import base64
 import io
 import math
@@ -20,8 +20,6 @@ WATER_N = 4
 WATER_T = 0.22            # 海面每帧间隔（秒）
 HOLE_T = 1.7              # 洞微光周期（秒）
 HOLE_N = 12
-BOX_T = 1.3               # 红箱微光周期（秒）
-BOX_N = 12
 
 SRC = 90                  # 原始贴图尺寸 90x90
 
@@ -99,18 +97,6 @@ def _build_hole_overlays():
     return frames
 
 
-def _build_box_overlays():
-    S = SRC
-    frames = []
-    for i in range(BOX_N):
-        t = i * BOX_T / BOX_N
-        p = 0.5 + 0.5 * math.sin(2 * math.pi * t / BOX_T)
-        layers = [(S / 2.0, S / 2.0, S * 0.18, S * (0.52 + 0.12 * p),
-                   [(0.0, (255, 120, 110), 0.10 + 0.20 * p), (1.0, (255, 120, 110), 0.0)])]
-        frames.append(_make_glow(S, layers))
-    return frames
-
-
 class BoardView:
     def __init__(self, canvas):
         self.canvas = canvas
@@ -124,7 +110,7 @@ class BoardView:
         self.t0 = time.perf_counter()
         self._raw = self._load_raw()
         self._scaled = {}        # cell -> 该尺寸下的一整套 PhotoImage
-        self._last_key = None    # 上次画出的 (水纹帧, 洞微光帧, 红箱微光帧)
+        self._last_key = None    # 上次画出的 (水纹帧, 洞微光帧)
 
     # ---------- 资源 ----------
     def _load_raw(self):
@@ -135,7 +121,6 @@ class BoardView:
         raw['water'] = [Image.open(io.BytesIO(base64.b64decode(ASSETS['water%d' % i]))).convert('RGBA')
                         for i in range(WATER_N)]
         raw['hole_ovl'] = _build_hole_overlays()
-        raw['box_ovl'] = _build_box_overlays()
         return raw
 
     def _ensure_scaled(self, cell):
@@ -156,7 +141,6 @@ class BoardView:
             'floor': rs(raw['floor']),
             'water': [rs(w) for w in raw['water']],
             'hole_ovl': [rs(f) for f in raw['hole_ovl']],
-            'box_ovl': [rs(f) for f in raw['box_ovl']],
         }
 
     # ---------- 状态 ----------
@@ -178,8 +162,7 @@ class BoardView:
     def _frame_key(self):
         t = time.perf_counter() - self.t0
         return (int(t / WATER_T) % WATER_N,
-                int(t / HOLE_T * HOLE_N) % HOLE_N,
-                int(t / BOX_T * BOX_N) % BOX_N)
+                int(t / HOLE_T * HOLE_N) % HOLE_N)
 
     # ---------- 绘制 ----------
     def redraw(self):
@@ -199,8 +182,8 @@ class BoardView:
         self.oy = oy
         self._ensure_scaled(cell)
         sc = self._scaled[cell]
-        wk, hk, bk = self._frame_key()
-        self._last_key = (wk, hk, bk)
+        wk, hk = self._frame_key()
+        self._last_key = (wk, hk)
 
         # 墙外（界外）= XP 风海面：整张画布铺满水纹（按格子步长平铺）
         water = sc['water'][wk]
@@ -236,7 +219,6 @@ class BoardView:
                     c.create_image(x, y, image=sc['box'], anchor='nw')
                 elif ch_ == '*':
                     c.create_image(x, y, image=sc['box_ok'], anchor='nw')
-                    c.create_image(x, y, image=sc['box_ovl'][bk], anchor='nw')
                 elif ch_ == '@' or ch_ == '+':
                     c.create_image(x, y, image=hero_img, anchor='nw')
                 if is_hole:
