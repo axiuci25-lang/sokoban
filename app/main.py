@@ -582,9 +582,8 @@ class SokobanApp:
             return
         if self.state is not None:
             self.var_time.set('用时：%s' % fmt_time(self.elapsed() * 1000))
-        self.board.tick()            # 海面 / 洞微光 / 红箱微光 的逐帧动画
         self._poll_solver()
-        self._tick_id = self.root.after(80, self._tick)
+        self._tick_id = self.root.after(150, self._tick)
 
     def start(self):
         self.load_save()
@@ -594,7 +593,7 @@ class SokobanApp:
                             elapsed_ms=cur.get('elapsed_ms', 0), timer_started=cur.get('timer_started', False))
         else:
             self.load_level(self.store.first_id or 1)
-        self._tick_id = self.root.after(80, self._tick)
+        self._tick_id = self.root.after(150, self._tick)
 
     def on_close(self):
         self.cancel_solve()

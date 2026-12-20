@@ -1,6 +1,6 @@
 # 推箱子 · Sokoban（Rust 核心 + Python tkinter 壳）
 
-> 复刻塞班时代「推箱子 Editor V1.5」的原生 Windows 桌面游戏 —— **不用 Electron**：棋盘与求解器是 Rust，界面是 Python tkinter，打包成一个约 29 MB 的单文件 exe。
+> 复刻塞班时代「推箱子 Editor V1.5」的原生 Windows 桌面游戏 —— **不用 Electron**：棋盘与求解器是 Rust，界面是 Python tkinter，打包成一个约 10 MB 的单文件 exe。
 
 <p align="center">
   <img src="docs/screenshot.png" width="640" alt="推箱子 - 第15关 截图">
@@ -14,7 +14,7 @@
 
 | | |
 |---|---|
-| 🎮 **原汁原味** | 原版像素贴图：砖墙、黄箱 / 红到位箱、主角（原版像素抠底）；洞 = 白球 + 粉晕，带呼吸微光；红箱也有微光脉动；地板是 **RPG Maker XP 风海面**（4 帧像素水纹循环）；青绿界外底色 |
+| 🎮 **原汁原味** | 砖墙、菱形地板、白球目标、黄箱 / 红到位箱、主角，全部按视频配色重绘；青绿界外底色 |
 | ⌨️ **纯粹键盘** | 方向键或 W/A/S/D，一次按键走一格（长按连发会被忽略）；无快捷键干扰 |
 | ↩️ **无限撤销 / 重做** | 每步都能回退，可一路重做到最新 |
 | ⏱️ **计时 & 最佳成绩** | 首次移动才开始计时，窗口失焦 / 打开菜单自动暂停；最佳 = 步数优先、同分比用时 |
@@ -26,7 +26,7 @@
 
 ## 🚀 直接玩
 
-1. 到 **[Releases](../../releases)** 下载 `sokoban-v1.1.0-win64.exe`（就是本仓库构建出的 `推箱子.exe`）
+1. 到 **[Releases](../../releases)** 下载 `sokoban-v1.0.0-win64.exe`（就是本仓库构建出的 `推箱子.exe`）
 2. 双击运行即可 —— 单文件，内嵌 Rust 核心与全部 300 关；存档 `sokoban_save.json` 自动写在同一目录
 
 ## 🕹️ 操作
@@ -79,7 +79,7 @@
 
 ```
 sokoban/
-├─ app/                  tkinter 界面壳（main / board / core_client / solver_runner / levels / dialogs / assets_data）
+├─ app/                  tkinter 界面壳（main / board / core_client / solver_runner / levels / dialogs）
 ├─ core/                 Rust 核心（cargo 工程：src/main.rs, src/solver.rs）
 ├─ levels/               300 关 JSON（levels_p01…p12 + levels_microban）
 ├─ tools/
@@ -140,7 +140,7 @@ sokoban_core.exe solve  ← {"grid":[...], "w":2}
 ## ⚠️ 已知限制
 
 - 4 个硬关（98、103、124、295）求解器在 10 分钟量级内没解出，提示会停在「求解中…」（可取消），不影响正常游玩
-- 主角 / 箱子 / 墙 / 洞的原版像素贴图来自同款素材（清晰无压缩），地板海面是按 RPG Maker XP 风格重新画的 4 帧像素水纹（视频里原版地板为深蓝菱格，非 1:1 还原）
+- 视频只有 720P，贴图是按视频配色**重绘**的，不是原版贴图 1:1 提取
 - 视频版关卡与网上流传的 APK 100 关版不同（不能用 APK 数据校验）
 - 仅 Windows（tkinter 壳 + PyInstaller 单文件 exe）
 
