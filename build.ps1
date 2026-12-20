@@ -1,4 +1,4 @@
-# 一键构建：Rust 核心 release → PyInstaller 单文件 exe
+﻿# 一键构建：Rust 核心 release → PyInstaller 单文件 exe
 # 用法（在 sokoban 目录）： powershell -File build.ps1
 $ErrorActionPreference = 'Stop'
 $P = $PSScriptRoot

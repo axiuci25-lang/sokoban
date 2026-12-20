@@ -97,6 +97,16 @@ core:  cargo build --release          → core/target/release/sokoban_core.exe
 ## 测试
 
 ```
-python tools/verify_levels.py 60 6     # 300 关批量求解 + 校验（本机结果见下）
+python tools/verify_levels.py 60 6     # 300 关批量求解 + 校验（w=2，单关 60s 超时，6 进程）
 python tools/smoke_app.py              # 界面流程冒烟（用临时存档，不碰正式存档）
+python tools/pick_microban.py          # 重新生成 levels/levels_microban.json（需 tools/_microban_src.html）
 ```
+
+本机实测（Windows，8 核）：
+
+- `verify_levels.py 60 6`：**294 / 300**「解出 + 走子序列回放校验通过」，总耗时 115s，判无解 0 关
+  - 超时 6 关：98、103、124 及与它们完全相同的重播关 209、214、235（这 3 个是硬关，另试过 w=2 单独跑 25 分钟仍超时）
+  - 慢的：298（50s / 8.3M 状态）、230（20s / 2.9M 状态）
+  - 最多推数：299（175 推 / 282 步）
+- `smoke_app.py`：开局 → 走子 → 撤销/重做 → 单步提示 → 自动演示（跑完自动回滚）→ 选关对话框（300 项）→ 求解通关 → 重启读档续玩，全部通过
+- `dist/推箱子.exe` 启动实测：进程存活，同目录生成 `sokoban_save.json`（level 1 初始棋盘）

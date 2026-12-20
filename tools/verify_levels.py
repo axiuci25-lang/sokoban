@@ -22,7 +22,8 @@ def solve_one(args):
     lv, timeout = args
     t0 = time.time()
     try:
-        r = subprocess.run([EXE, 'solve'], input=json.dumps({'grid': lv['grid']}), text=True,
+        req = {'grid': lv['grid'], 'w': 2}   # 与界面一致：加权 A* 权重 2
+        r = subprocess.run([EXE, 'solve'], input=json.dumps(req), text=True,
                            capture_output=True, timeout=timeout, encoding='utf-8')
         out = json.loads(r.stdout.strip() or '{}')
     except subprocess.TimeoutExpired:
