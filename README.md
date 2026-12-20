@@ -26,8 +26,8 @@
 
 ## 🚀 直接玩
 
-1. 下载 `推箱子.exe`（在 `dist/` 下，或者到 Releases）
-2. 双击运行 —— 单文件，内嵌 Rust 核心与全部关卡；存档 `sokoban_save.json` 自动写在同一目录
+1. 到 **[Releases](../../releases)** 下载 `sokoban-v1.0.0-win64.exe`（就是本仓库构建出的 `推箱子.exe`）
+2. 双击运行即可 —— 单文件，内嵌 Rust 核心与全部 300 关；存档 `sokoban_save.json` 自动写在同一目录
 
 ## 🕹️ 操作
 
