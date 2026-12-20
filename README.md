@@ -26,8 +26,16 @@
 
 ## 🚀 直接玩
 
-1. 到 **[Releases](../../releases)** 下载 `sokoban-v1.1.0-win64.exe`（就是本仓库构建出的 `推箱子.exe`）
-2. 双击运行即可 —— 单文件，内嵌 Rust 核心与全部 300 关；存档 `sokoban_save.json` 自动写在同一目录
+**方式一：MSI 安装包（推荐）** —— `推箱子-1.1.0.msi`
+
+- 双击安装：欢迎 → 许可协议 → 选安装目录 → 安装 → 完成后可勾选「Launch 推箱子」直接启动
+- 每用户安装到 `%LOCALAPPDATA%\Programs\推箱子`（不需要管理员权限）
+- 自动创建 **桌面快捷方式** 和 **开始菜单 → 推箱子 → 推箱子**（原版黄箱图标）
+- 在「设置 → 应用 → 已安装的应用」里显示 推箱子 1.1.0，可一键卸载（ARP 图标 / 注释 / 项目主页齐全）
+
+**方式二：绿色单文件** —— 到 **[Releases](../../releases)** 下载 `sokoban-v1.1.0-win64.exe`（就是本仓库构建出的 `推箱子.exe`）
+
+- 双击运行即可 —— 单文件，内嵌 Rust 核心与全部 300 关；存档 `sokoban_save.json` 自动写在同一目录
 
 ## 🕹️ 操作
 
@@ -88,8 +96,11 @@ sokoban/
 │  ├─ pick_microban.py   Microban 61 关抽样（+ _microban_src.html 原始关卡页）
 │  └─ make_screenshot.py 生成 docs/screenshot.png
 ├─ docs/screenshot.png   README 截图
+├─ installer/            MSI 安装包工程（WiX v5：Product.wxs + license.rtf + sokoban.ico）
 ├─ build.ps1             一键构建（cargo build --release + PyInstaller 单文件）
-├─ dist/推箱子.exe       打包产物
+├─ build_msi.ps1         一键打 MSI 安装包（WiX → dist/推箱子-1.1.0.msi）
+├─ dist/推箱子.exe       打包产物（单文件 exe）
+├─ dist/推箱子-1.1.0.msi MSI 安装包
 └─ README.md
 ```
 
@@ -104,6 +115,11 @@ python app/main.py
 
 # 3) 一键打包单文件 exe（cargo + PyInstaller）
 powershell -File build.ps1            # → dist/推箱子.exe
+
+# 4) 打 MSI 安装包（需要 WiX v5）
+dotnet tool install --global wix --version 5.0.2     # 只需一次
+wix extension add WixToolset.UI.wixext/5.0.2         # 只需一次（UI 扩展）
+powershell -File build_msi.ps1                       # → dist/推箱子-1.1.0.msi
 ```
 
 > 小坑：`pip install --user` 装的 PyInstaller 在 `PYTHONNOUSERSITE=1` 的环境里找不到，`build.ps1` 已处理；嵌入式 Python 若缺 Tcl/Tk 数据，tkinter 会报 `Can't find a usable init.tcl`，请用标准安装的 Python。

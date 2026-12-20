@@ -9,3 +9,5 @@ sokoban_save.json.tmp
 # 求解缓存（tools 下临时结果）
 /tools/sol_*.json
 /tools/verify_report.json
+# WiX 本地扩展缓存
+/installer/.wix/

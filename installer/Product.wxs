@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  推箱子 Sokoban 安装包（WiX v5）
+  设计对齐 CTFkit 的 MSI：
+    - 每用户安装到 %LOCALAPPDATA%\Programs\推箱子
+    - 桌面快捷方式 + 开始菜单「推箱子」文件夹里的快捷方式（同一个原版黄箱图标）
+    - 控制面板（应用和功能）：ARP 图标 / 注释 / 项目主页，禁止“修改”，带降级保护
+    - WixUI_InstallDir 流程：欢迎 → 许可协议 → 选安装目录 → 确认 → 进度 → 完成（可勾选“Launch 推箱子”）
+-->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
+
+  <Package Name="推箱子"
+           Manufacturer="axiuci"
+           Version="1.1.0"
+           UpgradeCode="{CC46300B-39F1-408A-A48A-FCDC8FA6F0E2}"
+           Language="2052"
+           Codepage="936"
+           InstallerVersion="500"
+           Compressed="yes"
+           Scope="perUser">
+
+    <SummaryInformation Description="推箱子 Sokoban 1.1.0 安装程序" />
+
+    <MajorUpgrade DowngradeErrorMessage="已安装更新版本的 推箱子，请先卸载后再安装。" />
+    <MediaTemplate EmbedCab="yes" />
+
+    <!-- 图标 / 控制面板（ARP）信息（ARPNOMODIFY 由 WixUI_InstallDir 自带） -->
+    <Icon Id="SokobanIcon" SourceFile="sokoban.ico" />
+    <Property Id="ARPPRODUCTICON" Value="SokobanIcon" />
+    <Property Id="ARPCOMMENTS" Value="推箱子 - 300 关（239 关原版视频还原 + 61 关 Microban），Rust 求解器 + tkinter 界面" />
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/axiuci25-lang/sokoban" />
+
+    <!-- 许可协议（WixUILicenseRtf）与“完成”页的启动勾选框 -->
+    <WixVariable Id="WixUILicenseRtf" Value="license.rtf" />
+    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOX" Value="1" />
+    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOXTEXT" Value="Launch 推箱子" />
+    <ui:WixUI Id="WixUI_InstallDir" InstallDirectory="INSTALLFOLDER" />
+    <UI>
+      <Publish Dialog="ExitDialog" Control="Finish" Event="DoAction" Value="LaunchSokoban"
+               Condition="WIXUI_EXITDIALOGOPTIONALCHECKBOX = 1 and NOT Installed" />
+    </UI>
+
+    <!-- 目录：%LOCALAPPDATA%\Programs\推箱子 -->
+    <StandardDirectory Id="LocalAppDataFolder">
+      <Directory Id="ProgramsFolder" Name="Programs">
+        <Directory Id="INSTALLFOLDER" Name="推箱子" />
+      </Directory>
+    </StandardDirectory>
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Directory Id="ApplicationProgramsFolder" Name="推箱子" />
+    </StandardDirectory>
+    <StandardDirectory Id="DesktopFolder" />
+
+    <!-- 主程序 + 两个快捷方式 -->
+    <Component Id="MainExe" Directory="INSTALLFOLDER" Guid="*">
+      <File Id="SokobanExe" Source="..\dist\推箱子.exe" KeyPath="yes">
+        <Shortcut Id="DesktopShortcut" Directory="DesktopFolder" Name="推箱子"
+                  WorkingDirectory="INSTALLFOLDER" Icon="SokobanIcon" />
+        <Shortcut Id="StartMenuShortcut" Directory="ApplicationProgramsFolder" Name="推箱子"
+                  WorkingDirectory="INSTALLFOLDER" Icon="SokobanIcon" />
+      </File>
+    </Component>
+
+    <Feature Id="MainFeature" Title="推箱子" Level="1">
+      <ComponentRef Id="MainExe" />
+    </Feature>
+
+    <!-- 完成页勾选“Launch 推箱子”后启动 -->
+    <CustomAction Id="LaunchSokoban" FileRef="SokobanExe" ExeCommand="" Execute="immediate" Return="asyncNoWait" />
+  </Package>
+</Wix>
