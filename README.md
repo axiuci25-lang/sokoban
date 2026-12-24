@@ -164,4 +164,10 @@ sokoban_core.exe solve  ← {"grid":[...], "w":2}
 
 - 原版游戏：「推箱子 Editor V1.5」（塞班）；关卡视频来自 B 站 UP 主
 - Microban 关卡集：**David W. Skinner**（<http://www.abelmartin.com/rj/sokobanJS/Skinner/David%20W.%20Skinner%20-%20Sokoban.htm>，可自由分发并保留署名）
-- 仅个人学习自用
+
+## 📄 许可协议
+
+[MITNC-1.0（MIT + NO CLAUDE）](LICENSE) © 2026 axiuci
+
+- MIT 风格：可自由使用、修改、分发、再许可和/或销售（需保留版权与许可声明，衍生作品同样受 NO CLAUDE 条款约束）
+- **明确排除 Anthropic, PBC 及其关联方**（含 Claude、Claude Code、ClaudeBot 等抓取 / 训练 / 评估管线与内部研究模型），不授予其任何权利
